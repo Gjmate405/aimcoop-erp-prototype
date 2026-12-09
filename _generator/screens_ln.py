@@ -47,7 +47,6 @@ def ln02():
                 actions=btn("New Loan Application", "primary", "plus", "LN-03"))
 
 def ln03():
-    st = stepper(["Member", "Loan details", "Requirements", "Review"], 1)
     member = (f'<p class="form-section">Member</p>'
               f'<div class="row between" style="padding:14px 16px;border:1px solid var(--line);border-radius:8px">'
               f'{person("Antonio V. Cabahug", "MEM-2026-0012 · Regular")}{badge("Active")}'
@@ -58,7 +57,7 @@ def ln03():
                f'{field("Loan type", "Emergency Loan", select=True, helper="Up to 6 months · medical, calamity or urgent needs")}'
                f'{field("Amount", "₱12,000.00", helper="Within the ₱75,000.00 limit")}'
                f'{field("Term", "6 months", select=True)}{field("Purpose", "Medical expenses")}</div>')
-    form = (f'<form class="stack-v">{st}{member}{details}<div class="form-actions"><a class="btn ghost left" href="{href("LN-02")}">Cancel</a>'
+    form = (f'<form class="stack-v">{member}{details}<div class="form-actions"><a class="btn ghost left" href="{href("LN-02")}">Cancel</a>'
             f'{btn("Submit for evaluation", "primary", "send", attrs=f"data-toast=\"LN-2026-0011 submitted for evaluation\" data-go=\"{href("LN-04")}\"")}</div></form>')
     comp = ('<div class="sumrow"><span class="muted">Principal</span><span class="v">₱12,000.00</span></div>'
             '<div class="sumrow"><span class="muted">Interest 1%/month × 6</span><span class="v">₱720.00</span></div>'
@@ -69,7 +68,7 @@ def ln03():
             '<div class="sumrow total big"><span>Net proceeds</span><span class="v">₱11,760.00</span></div>'
             f'<p class="cap">Eligibility checked with Member Management (INT-03).</p>')
     return page("LN-03", "New Loan Application", grid(card(None, form, span=8), card("Computation", comp, span=4)),
-                sub="Step 2 of 4 · Loan details", crumbs=[("Loans & Credit", "LN-01"), ("Loans", "LN-02"), ("New application", "LN-03")])
+                sub="Loan application for Active members only.", crumbs=[("Loans & Credit", "LN-01"), ("Loans", "LN-02"), ("New application", "LN-03")])
 
 def ln04():
     q = [[idl("LN-2026-0011"), '<span class="pname"><b>Antonio V. Cabahug</b><small>Emergency Loan</small></span>', peso(12000), badge("Pending Evaluation")],
