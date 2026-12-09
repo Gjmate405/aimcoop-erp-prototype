@@ -125,7 +125,7 @@ def ln06():
     form = (f'<form class="stack-v"><div class="form-grid cols-1" style="grid-template-columns:1fr">'
             f'{field("Loan ID", "LN-2026-0006", icon="search")}{field("Member", "Rogelio T. Montecillo (MEM-2026-0008)")}'
             f'{field("Amount", "₱6,720.00", helper="Installment 5 · principal ₱6,000.00 + interest ₱720.00")}'
-            f'{field("OR no.", "OR-000107")}{field("Date", "Nov 25, 2026", icon="calendar")}'
+            f'{field("OR no.", "OR-000107")}{field("Date", "2026-11-25", typ="date")}'
             f'{field("Received by", "EMP-0005 Mark Anthony P. Rosales", select=True)}</div>'
             f'{btn("Save payment", "primary", "check", attrs="data-toast=\"Payment posted and sent to Finance\"")}</form>')
     rows = [[f'<span class="id">{p[0]}</span>', f'<span class="nowrap">{p[1]}</span>', idl(p[2]), E(p[4]), f'<span class="nowrap">{p[5]}</span>', peso(p[7])] for p in PAYMENTS]
@@ -133,8 +133,9 @@ def ln06():
     tbl = card("Payments posted in Nov 2026", table(["Payment ID", "OR no.", "Loan ID", "Member", "Date", "Amount"], rows, num=(5,),
                                                      foot=["Total", "", "", "", "", peso(total)]),
                sub="Each payment creates a Finance receipt (INT-05)", span=8)
+    # Shown as the Cashier (manuscript 3.1, 3.2, 4.1 step 6, Table 4.1).
     return page("LN-06", "Payments", grid(card("Record payment", form, span=4), tbl),
-                sub="Record over-the-counter loan payments.")
+                sub="Record over-the-counter loan payments.", user=("Mark Anthony P. Rosales", "Cashier", "MR"))
 
 def ln07():
     k = kpis(kpi("Amount due (Nov)", "₱2,180,000.00"), kpi("Collected", "₱1,962,000.00"),
