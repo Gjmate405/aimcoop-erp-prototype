@@ -71,20 +71,34 @@ def ln03():
                 sub="Loan application for Active members only.", crumbs=[("Loans & Credit", "LN-01"), ("Loans", "LN-02"), ("New application", "LN-03")])
 
 def ln04():
-    q = [[idl("LN-2026-0011"), '<span class="pname"><b>Antonio V. Cabahug</b><small>Emergency Loan</small></span>', peso(12000), badge("Pending Evaluation")],
-         [idl("LN-2026-0012"), '<span class="pname"><b>Jennifer A. Lumapas</b><small>Salary Loan</small></span>', peso(40000), badge("Rejected")]]
-    queue = card("Queue", table(["Loan ID", "Member", "Amount", "Status"], q, num=(2,), row_attrs=["", 'class="sel"']), span=6)
-    det = (f'<div class="row between"><div><h3>LN-2026-0012</h3><p class="muted">Jennifer A. Lumapas · MEM-2026-0007 · Salary Loan</p></div>{badge("Rejected")}</div>'
+    # Shown as the General Manager (manuscript 3.1, 3.2, 4.1 steps 3-4, Table 4.1). Same records as LN-02 and LN-03.
+    gm = ("Rosario T. Villacorta", "General Manager", "RV")
+    qid = lambda x, pane: f'<a class="id" href="#{x}" data-pane-go="{pane}">{E(x)}</a>'
+    q = [[qid("LN-2026-0011", "p-0011"), '<span class="pname"><b>Antonio V. Cabahug</b><small>Emergency Loan</small></span>', peso(12000), badge("Pending Evaluation")],
+         [qid("LN-2026-0012", "p-0012"), '<span class="pname"><b>Jennifer A. Lumapas</b><small>Salary Loan</small></span>', peso(40000), badge("Rejected")]]
+    queue = card("Queue", table(["Loan ID", "Member", "Amount", "Status"], q, num=(2,),
+                                row_attrs=['class="sel" data-pane-row="p-0011"', 'data-pane-row="p-0012"']), span=6)
+    p11 = (f'<div class="stack-v" data-pane="p-0011"><div class="row between"><div><h3>LN-2026-0011</h3><p class="muted">Antonio V. Cabahug · MEM-2026-0012 · Emergency Loan</p></div>{badge("Pending Evaluation")}</div>'
+           + stepper(["Application", "Evaluation", "Approval"], 1) +
+           dl([("Amount", "₱12,000.00"), ("Term", "6 months"), ("Amortization", "₱2,120.00"), ("Purpose", "Medical expenses")], cols=2) +
+           '<p class="form-section">Eligibility checklist</p>' +
+           checklist([("Member active", True), ("No overdue loans", True),
+                      ("Amount ≤ 3× share capital <span class='cap'>(share capital ₱25,000.00, max ₱75,000.00)</span>", True)]) +
+           f'<div class="note green">{ic("check", 18)}<span>Checked by Credit Investigator EMP-0003 Liza M. Ygot. Waiting for the General Manager\'s decision.</span></div>'
+           f'{field("Remarks", "", ph="Add a remark for this decision", fid="f-remarks-0011")}'
+           f'<div class="row">{btn("Approve", "primary", "check", attrs="data-toast=\"LN-2026-0011 approved by the General Manager\"")}'
+           f'{btn("Reject", "danger-o", "x", attrs="data-toast=\"LN-2026-0011 rejected with remark\"")}'
+           f'{btn("Return to Loans Officer", "secondary", "undo", attrs="data-toast=\"LN-2026-0011 returned to the Loans Officer with remark\"")}</div></div>')
+    p12 = (f'<div class="stack-v" data-pane="p-0012" hidden><div class="row between"><div><h3>LN-2026-0012</h3><p class="muted">Jennifer A. Lumapas · MEM-2026-0007 · Salary Loan</p></div>{badge("Rejected")}</div>'
            + stepper(["Application", "Evaluation", "Approval"], 2, done={0, 1}, failed=2) +
            dl([("Amount", "₱40,000.00"), ("Term", "12 months"), ("Amortization", "₱3,733.33"), ("Applied", "Nov 20, 2026")], cols=2) +
            '<p class="form-section">Eligibility checklist</p>' +
            checklist([("Member active", True), ("No overdue loans", True),
                       ("Amount ≤ 3× share capital <span class='cap'>(share capital ₱10,000.00, max ₱30,000.00)</span>", False)]) +
-           f'<div class="note red">{ic("alert", 18)}<span>Rejected Nov 24, 2026: amount exceeds 3x share capital.</span></div>'
-           f'<div class="row"><button type="button" class="btn primary" disabled>{ic("check", 16)}<span>Approve</span></button>'
-           f'{btn("Reject", "danger-o", "x")}{btn("Return to member", "secondary", "undo", attrs="data-toast=\"Returned to member with remark\"")}</div>')
+           f'<div class="note red">{ic("alert", 18)}<span>Rejected Nov 24, 2026: amount exceeds 3x share capital.</span></div></div>')
+    det = p11 + p12
     return page("LN-04", "Evaluation & Approval", grid(queue, card(None, det, span=6)),
-                sub="Applications waiting for evaluation or a decision.")
+                sub="Applications waiting for evaluation or a decision.", user=gm)
 
 def ln05():
     l = LBY["LN-2026-0003"]

@@ -60,6 +60,23 @@
     f.addEventListener('submit', function (e) { e.preventDefault(); });
   });
 
+  // Queue rows that switch the detail panel (LN-04)
+  function showPane(id) {
+    var pane = document.querySelector('[data-pane="' + id + '"]');
+    if (!pane) return;
+    document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p !== pane; });
+    document.querySelectorAll('[data-pane-row]').forEach(function (r) { r.classList.toggle('sel', r.getAttribute('data-pane-row') === id); });
+  }
+  document.querySelectorAll('[data-pane-go]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); showPane(a.getAttribute('data-pane-go')); });
+  });
+  document.querySelectorAll('tr[data-pane-row]').forEach(function (tr) {
+    tr.style.cursor = 'pointer';
+    tr.addEventListener('click', function () { showPane(tr.getAttribute('data-pane-row')); });
+  });
+  var hashLink = location.hash && document.querySelector('[data-pane-go][href="' + location.hash + '"]');
+  if (hashLink) showPane(hashLink.getAttribute('data-pane-go'));
+
   // Report preview selection
   document.querySelectorAll('[data-preview]').forEach(function (b) {
     b.addEventListener('click', function () {
