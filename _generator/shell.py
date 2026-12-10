@@ -34,8 +34,8 @@ def sidebar(active_mod, active_code):
             f'<div class="nav-foot"><a class="nav-item" href="#">{ic("settings", 20)}<span>Settings</span></a>'
             f'<a class="nav-item" href="{href("IN-00")}">{ic("logout", 20)}<span>Log out</span></a></div></div></aside>')
 
-def topbar(mod, crumbs):
-    name, role, ini = USERS[mod]
+def topbar(mod, crumbs, user=None):
+    name, role, ini = user or USERS[mod]
     cr = []
     for i, (text, code) in enumerate(crumbs):
         last = i == len(crumbs) - 1
@@ -67,7 +67,7 @@ def tabbar(mod):
     out.append(f'<button type="button" class="tb{on}" data-menu>{ic("grid", 22)}<span>More</span></button>')
     return f'<nav class="tabbar" aria-label="Quick navigation">{"".join(out)}</nav>'
 
-def page(code, title, body, sub=None, actions="", crumbs=None, mod=None):
+def page(code, title, body, sub=None, actions="", crumbs=None, mod=None, user=None):
     s = SCREENS[code]
     mod = mod or s["mod"]
     m = MODULES[mod]
@@ -78,7 +78,7 @@ def page(code, title, body, sub=None, actions="", crumbs=None, mod=None):
     return (head(doc_title) +
             f'<body class="m-{mod.lower()}" style="--accent:{m["color"]}" data-screen="{code}">'
             f'<div class="app">{sidebar(mod, code)}<div class="scrim" data-menu></div>'
-            f'<div class="main">{topbar(mod, crumbs)}'
+            f'<div class="main">{topbar(mod, crumbs, user)}'
             f'<main class="content" id="main"><div class="page-head"><div class="ph-text">'
             f'<h1>{E(title)}</h1>{subtitle}</div>{acts}</div>'
             f'{body}</main></div></div>{tabbar(mod)}'

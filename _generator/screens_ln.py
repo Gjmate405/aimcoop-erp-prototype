@@ -47,7 +47,6 @@ def ln02():
                 actions=btn("New Loan Application", "primary", "plus", "LN-03"))
 
 def ln03():
-    st = stepper(["Member", "Loan details", "Requirements", "Review"], 1)
     member = (f'<p class="form-section">Member</p>'
               f'<div class="row between" style="padding:14px 16px;border:1px solid var(--line);border-radius:8px">'
               f'{person("Antonio V. Cabahug", "MEM-2026-0012 · Regular")}{badge("Active")}'
@@ -58,7 +57,7 @@ def ln03():
                f'{field("Loan type", "Emergency Loan", select=True, helper="Up to 6 months · medical, calamity or urgent needs")}'
                f'{field("Amount", "₱12,000.00", helper="Within the ₱75,000.00 limit")}'
                f'{field("Term", "6 months", select=True)}{field("Purpose", "Medical expenses")}</div>')
-    form = (f'<form class="stack-v">{st}{member}{details}<div class="form-actions"><a class="btn ghost left" href="{href("LN-02")}">Cancel</a>'
+    form = (f'<form class="stack-v">{member}{details}<div class="form-actions"><a class="btn ghost left" href="{href("LN-02")}">Cancel</a>'
             f'{btn("Submit for evaluation", "primary", "send", attrs=f"data-toast=\"LN-2026-0011 submitted for evaluation\" data-go=\"{href("LN-04")}\"")}</div></form>')
     comp = ('<div class="sumrow"><span class="muted">Principal</span><span class="v">₱12,000.00</span></div>'
             '<div class="sumrow"><span class="muted">Interest 1%/month × 6</span><span class="v">₱720.00</span></div>'
@@ -69,23 +68,37 @@ def ln03():
             '<div class="sumrow total big"><span>Net proceeds</span><span class="v">₱11,760.00</span></div>'
             f'<p class="cap">Eligibility checked with Member Management (INT-03).</p>')
     return page("LN-03", "New Loan Application", grid(card(None, form, span=8), card("Computation", comp, span=4)),
-                sub="Step 2 of 4 · Loan details", crumbs=[("Loans & Credit", "LN-01"), ("Loans", "LN-02"), ("New application", "LN-03")])
+                sub="Loan application for Active members only.", crumbs=[("Loans & Credit", "LN-01"), ("Loans", "LN-02"), ("New application", "LN-03")])
 
 def ln04():
-    q = [[idl("LN-2026-0011"), '<span class="pname"><b>Antonio V. Cabahug</b><small>Emergency Loan</small></span>', peso(12000), badge("Pending Evaluation")],
-         [idl("LN-2026-0012"), '<span class="pname"><b>Jennifer A. Lumapas</b><small>Salary Loan</small></span>', peso(40000), badge("Rejected")]]
-    queue = card("Queue", table(["Loan ID", "Member", "Amount", "Status"], q, num=(2,), row_attrs=["", 'class="sel"']), span=6)
-    det = (f'<div class="row between"><div><h3>LN-2026-0012</h3><p class="muted">Jennifer A. Lumapas · MEM-2026-0007 · Salary Loan</p></div>{badge("Rejected")}</div>'
+    # Shown as the General Manager (manuscript 3.1, 3.2, 4.1 steps 3-4, Table 4.1). Same records as LN-02 and LN-03.
+    gm = ("Rosario T. Villacorta", "General Manager", "RV")
+    qid = lambda x, pane: f'<a class="id" href="#{x}" data-pane-go="{pane}">{E(x)}</a>'
+    q = [[qid("LN-2026-0011", "p-0011"), '<span class="pname"><b>Antonio V. Cabahug</b><small>Emergency Loan</small></span>', peso(12000), badge("Pending Evaluation")],
+         [qid("LN-2026-0012", "p-0012"), '<span class="pname"><b>Jennifer A. Lumapas</b><small>Salary Loan</small></span>', peso(40000), badge("Rejected")]]
+    queue = card("Queue", table(["Loan ID", "Member", "Amount", "Status"], q, num=(2,),
+                                row_attrs=['class="sel" data-pane-row="p-0011"', 'data-pane-row="p-0012"']), span=6)
+    p11 = (f'<div class="stack-v" data-pane="p-0011"><div class="row between"><div><h3>LN-2026-0011</h3><p class="muted">Antonio V. Cabahug · MEM-2026-0012 · Emergency Loan</p></div>{badge("Pending Evaluation")}</div>'
+           + stepper(["Application", "Evaluation", "Approval"], 1) +
+           dl([("Amount", "₱12,000.00"), ("Term", "6 months"), ("Amortization", "₱2,120.00"), ("Purpose", "Medical expenses")], cols=2) +
+           '<p class="form-section">Eligibility checklist</p>' +
+           checklist([("Member active", True), ("No overdue loans", True),
+                      ("Amount ≤ 3× share capital <span class='cap'>(share capital ₱25,000.00, max ₱75,000.00)</span>", True)]) +
+           f'<div class="note green">{ic("check", 18)}<span>Checked by Credit Investigator EMP-0003 Liza M. Ygot. Waiting for the General Manager\'s decision.</span></div>'
+           f'{field("Remarks", "", ph="Add a remark for this decision", fid="f-remarks-0011")}'
+           f'<div class="row">{btn("Approve", "primary", "check", attrs="data-toast=\"LN-2026-0011 approved by the General Manager\"")}'
+           f'{btn("Reject", "danger-o", "x", attrs="data-toast=\"LN-2026-0011 rejected with remark\"")}'
+           f'{btn("Return to Loans Officer", "secondary", "undo", attrs="data-toast=\"LN-2026-0011 returned to the Loans Officer with remark\"")}</div></div>')
+    p12 = (f'<div class="stack-v" data-pane="p-0012" hidden><div class="row between"><div><h3>LN-2026-0012</h3><p class="muted">Jennifer A. Lumapas · MEM-2026-0007 · Salary Loan</p></div>{badge("Rejected")}</div>'
            + stepper(["Application", "Evaluation", "Approval"], 2, done={0, 1}, failed=2) +
            dl([("Amount", "₱40,000.00"), ("Term", "12 months"), ("Amortization", "₱3,733.33"), ("Applied", "Nov 20, 2026")], cols=2) +
            '<p class="form-section">Eligibility checklist</p>' +
            checklist([("Member active", True), ("No overdue loans", True),
                       ("Amount ≤ 3× share capital <span class='cap'>(share capital ₱10,000.00, max ₱30,000.00)</span>", False)]) +
-           f'<div class="note red">{ic("alert", 18)}<span>Rejected Nov 24, 2026: amount exceeds 3x share capital.</span></div>'
-           f'<div class="row"><button type="button" class="btn primary" disabled>{ic("check", 16)}<span>Approve</span></button>'
-           f'{btn("Reject", "danger-o", "x")}{btn("Return to member", "secondary", "undo", attrs="data-toast=\"Returned to member with remark\"")}</div>')
+           f'<div class="note red">{ic("alert", 18)}<span>Rejected Nov 24, 2026: amount exceeds 3x share capital.</span></div></div>')
+    det = p11 + p12
     return page("LN-04", "Evaluation & Approval", grid(queue, card(None, det, span=6)),
-                sub="Applications waiting for evaluation or a decision.")
+                sub="Applications waiting for evaluation or a decision.", user=gm)
 
 def ln05():
     l = LBY["LN-2026-0003"]
@@ -112,7 +125,7 @@ def ln06():
     form = (f'<form class="stack-v"><div class="form-grid cols-1" style="grid-template-columns:1fr">'
             f'{field("Loan ID", "LN-2026-0006", icon="search")}{field("Member", "Rogelio T. Montecillo (MEM-2026-0008)")}'
             f'{field("Amount", "₱6,720.00", helper="Installment 5 · principal ₱6,000.00 + interest ₱720.00")}'
-            f'{field("OR no.", "OR-000107")}{field("Date", "Nov 25, 2026", icon="calendar")}'
+            f'{field("OR no.", "OR-000107")}{field("Date", "2026-11-25", typ="date")}'
             f'{field("Received by", "EMP-0005 Mark Anthony P. Rosales", select=True)}</div>'
             f'{btn("Save payment", "primary", "check", attrs="data-toast=\"Payment posted and sent to Finance\"")}</form>')
     rows = [[f'<span class="id">{p[0]}</span>', f'<span class="nowrap">{p[1]}</span>', idl(p[2]), E(p[4]), f'<span class="nowrap">{p[5]}</span>', peso(p[7])] for p in PAYMENTS]
@@ -120,8 +133,9 @@ def ln06():
     tbl = card("Payments posted in Nov 2026", table(["Payment ID", "OR no.", "Loan ID", "Member", "Date", "Amount"], rows, num=(5,),
                                                      foot=["Total", "", "", "", "", peso(total)]),
                sub="Each payment creates a Finance receipt (INT-05)", span=8)
+    # Shown as the Cashier (manuscript 3.1, 3.2, 4.1 step 6, Table 4.1).
     return page("LN-06", "Payments", grid(card("Record payment", form, span=4), tbl),
-                sub="Record over-the-counter loan payments.")
+                sub="Record over-the-counter loan payments.", user=("Mark Anthony P. Rosales", "Cashier", "MR"))
 
 def ln07():
     k = kpis(kpi("Amount due (Nov)", "₱2,180,000.00"), kpi("Collected", "₱1,962,000.00"),
